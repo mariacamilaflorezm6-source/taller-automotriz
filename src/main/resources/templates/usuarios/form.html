@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo usuario')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('usuarios')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('usuarios')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1">Nuevo usuario</h1>
+                <p class="text-body-secondary mb-0">La contraseña se guarda cifrada con BCrypt.</p>
+            </div>
+
+            <form class="card border-0 shadow-sm" th:action="@{/usuarios}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="username">Usuario *</label>
+                            <input class="form-control font-monospace" id="username" th:field="*{username}" autocomplete="off"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{username}"></div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold" for="nombre">Nombre completo *</label>
+                            <input class="form-control" id="nombre" th:field="*{nombre}"
+                                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="correo">Correo</label>
+                            <input class="form-control" id="correo" type="email" th:field="*{correo}"
+                                   th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{correo}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="rol">Rol *</label>
+                            <select class="form-select" id="rol" th:field="*{rol}"
+                                    th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'">
+                                <option value="">— Seleccione —</option>
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.etiqueta}">Rol</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{rol}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="password">Contraseña * (mínimo 8)</label>
+                            <input class="form-control" id="password" type="password" th:field="*{password}" autocomplete="new-password"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-body border-0 pb-4 px-4 d-flex gap-2">
+                    <button class="btn btn-warning btn-lg fw-semibold" type="submit"><i class="bi bi-check-lg"></i> Crear usuario</button>
+                    <a class="btn btn-outline-secondary btn-lg" th:href="@{/usuarios}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

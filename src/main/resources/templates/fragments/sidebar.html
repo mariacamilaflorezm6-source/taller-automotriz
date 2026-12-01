@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Menú lateral de escritorio (oculto en móvil, donde se usa el offcanvas de la barra superior) -->
+<aside th:fragment="sidebar(activo)" class="d-none d-lg-flex flex-column flex-shrink-0 text-bg-dark p-3 vh-100 position-sticky top-0"
+       style="width: 260px;">
+    <a th:href="@{/inicio}" class="d-flex align-items-center gap-2 text-white text-decoration-none pb-3 mb-3 border-bottom border-secondary">
+        <span class="bg-warning text-dark rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+            <i class="bi bi-wrench-adjustable fs-4"></i>
+        </span>
+        <span class="lh-sm">
+            <strong class="d-block">Taller Automotriz</strong>
+            <small class="text-secondary">Gestión de órdenes</small>
+        </span>
+    </a>
+    <th:block th:replace="~{fragments/sidebar :: menu(${activo})}"></th:block>
+    <div class="mt-auto pt-3 border-top border-secondary small text-secondary">
+        <i class="bi bi-shield-lock"></i> Acceso según su rol
+    </div>
+</aside>
+
+<!-- Enlaces del menú: cada opción solo aparece para los roles autorizados -->
+<nav th:fragment="menu(activo)" class="nav nav-pills flex-column gap-1">
+    <a class="nav-link text-white" th:classappend="${activo == 'inicio'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/inicio}">
+        <i class="bi bi-speedometer2 me-2"></i>Panel de control
+    </a>
+
+    <div class="text-uppercase text-secondary small fw-semibold px-3 pt-3 pb-1"
+         th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''ADMIN'',''JEFE_TALLER'',''MECANICO'',''ENCARGADO_PATIO'')')}">Operación</div>
+
+    <a class="nav-link text-white" th:classappend="${activo == 'vehiculos'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/vehiculos}"
+       th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''ADMIN'',''JEFE_TALLER'')')}">
+        <i class="bi bi-car-front me-2"></i>Vehículos
+    </a>
+    <a class="nav-link text-white" th:classappend="${activo == 'ordenes'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/ordenes}"
+       th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''MECANICO'',''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+        <i class="bi bi-clipboard2-check me-2"></i>Órdenes
+    </a>
+    <a class="nav-link text-white" th:classappend="${activo == 'nueva-orden'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/ordenes/nueva}"
+       th:if="${#authorization.expression('hasRole(''ASESOR_SERVICIO'')')}">
+        <i class="bi bi-plus-circle me-2"></i>Registrar ingreso
+    </a>
+    <a class="nav-link text-white" th:classappend="${activo == 'patio'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/patio}"
+       th:if="${#authorization.expression('hasAnyRole(''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+        <i class="bi bi-grid-3x3-gap me-2"></i>Patio y bahías
+    </a>
+
+    <a class="nav-link text-white" th:classappend="${activo == 'auditoria'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/auditoria}"
+       th:if="${#authorization.expression('hasAnyRole(''JEFE_TALLER'',''ADMIN'')')}">
+        <i class="bi bi-journal-check me-2"></i>Auditoría
+    </a>
+
+    <div class="text-uppercase text-secondary small fw-semibold px-3 pt-3 pb-1"
+         th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Administración</div>
+    <a class="nav-link text-white" th:classappend="${activo == 'usuarios'} ? 'active bg-warning text-dark fw-semibold'" th:href="@{/usuarios}"
+       th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+        <i class="bi bi-people me-2"></i>Usuarios
+    </a>
+</nav>
+
+</body>
+</html>

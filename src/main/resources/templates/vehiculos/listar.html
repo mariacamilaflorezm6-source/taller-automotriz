@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vehículos')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('vehiculos')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('vehiculos')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Vehículos</h1>
+                    <p class="text-body-secondary mb-0">Vehículos de los clientes registrados en el taller.</p>
+                </div>
+                <a class="btn btn-warning fw-semibold" th:href="@{/vehiculos/nuevo}"
+                   th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''ADMIN'')')}">
+                    <i class="bi bi-plus-lg"></i> Registrar vehículo
+                </a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th>Placa</th><th>Vehículo</th><th>Año</th><th>Propietario</th><th>Teléfono</th><th>Estado</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${vehiculos}">
+                            <td><span class="badge text-bg-dark font-monospace fs-6" th:text="${v.placa}">ABC123</span></td>
+                            <td>
+                                <span th:text="${v.marca} + ' ' + ${v.modelo}">Marca Modelo</span>
+                                <small class="text-body-secondary d-block" th:if="${v.color}" th:text="${v.color}">Color</small>
+                            </td>
+                            <td th:text="${v.anio}">2020</td>
+                            <td th:text="${v.propietario}">Propietario</td>
+                            <td th:text="${v.telefono} ?: '—'">—</td>
+                            <td>
+                                <span class="badge text-bg-warning" th:if="${v.tieneOrdenAbierta()}">Con orden abierta</span>
+                                <span class="badge text-bg-light border" th:unless="${v.tieneOrdenAbierta()}">Sin orden</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-dark" th:unless="${v.tieneOrdenAbierta()}"
+                                   th:href="@{/ordenes/nueva(vehiculoId=${v.id})}"
+                                   th:if="${#authorization.expression('hasRole(''ASESOR_SERVICIO'')')}">
+                                    <i class="bi bi-clipboard-plus"></i> Abrir orden
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(vehiculos)}">
+                            <td colspan="7" class="text-center text-body-secondary py-5">Aún no hay vehículos registrados.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

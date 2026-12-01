@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar ingreso')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('nueva-orden')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('nueva-orden')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1">Registrar ingreso</h1>
+                <p class="text-body-secondary mb-0">La orden nace en estado <span class="badge text-bg-warning">Abierta</span>.
+                    Un vehículo solo puede tener una orden abierta a la vez.</p>
+            </div>
+
+            <form class="card border-0 shadow-sm" th:action="@{/ordenes/nueva}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="vehiculoId">Vehículo *</label>
+                            <select class="form-select form-select-lg" id="vehiculoId" th:field="*{vehiculoId}"
+                                    th:classappend="${#fields.hasErrors('vehiculoId')} ? 'is-invalid'">
+                                <option value="">— Seleccione —</option>
+                                <option th:each="v : ${vehiculos}" th:value="${v.id}"
+                                        th:text="${v.placa} + ' · ' + ${v.marca} + ' ' + ${v.modelo} + ' (' + ${v.propietario} + ')'">ABC123</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{vehiculoId}"></div>
+                            <div class="form-text">¿No está en la lista? <a th:href="@{/vehiculos/nuevo}">Registre primero el vehículo</a>.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="tipo">Tipo de servicio *</label>
+                            <select class="form-select form-select-lg" id="tipo" th:field="*{tipo}"
+                                    th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+                                <option value="">— Seleccione —</option>
+                                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{tipo}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="titulo">Título *</label>
+                            <input class="form-control" id="titulo" th:field="*{titulo}" placeholder="Ej. Ruido en el tren delantero"
+                                   th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="descripcion">Descripción del problema</label>
+                            <textarea class="form-control" id="descripcion" rows="4" th:field="*{descripcion}"
+                                      placeholder="Lo que el cliente reporta…"
+                                      th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-body border-0 pb-4 px-4 d-flex gap-2">
+                    <button class="btn btn-warning btn-lg fw-semibold" type="submit"><i class="bi bi-clipboard-plus"></i> Registrar orden</button>
+                    <a class="btn btn-outline-secondary btn-lg" th:href="@{/ordenes}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

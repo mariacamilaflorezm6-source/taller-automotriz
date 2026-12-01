@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar vehículo')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('vehiculos')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('vehiculos')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1">Registrar vehículo</h1>
+                <p class="text-body-secondary mb-0">La placa es única en el sistema. Los campos con * son obligatorios.</p>
+            </div>
+
+            <form class="card border-0 shadow-sm" th:action="@{/vehiculos}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="placa">Placa *</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-warning-subtle"><i class="bi bi-credit-card-2-front"></i></span>
+                                <input class="form-control font-monospace fw-bold text-uppercase" id="placa" th:field="*{placa}"
+                                       maxlength="8" placeholder="ABC123" autocomplete="off"
+                                       th:classappend="${#fields.hasErrors('placa')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{placa}"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="anio">Año *</label>
+                            <input class="form-control form-control-lg" id="anio" type="number" th:field="*{anio}" placeholder="2020"
+                                   th:classappend="${#fields.hasErrors('anio')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{anio}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="marca">Marca *</label>
+                            <input class="form-control" id="marca" th:field="*{marca}" placeholder="Chevrolet"
+                                   th:classappend="${#fields.hasErrors('marca')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{marca}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="modelo">Modelo *</label>
+                            <input class="form-control" id="modelo" th:field="*{modelo}" placeholder="Spark GT"
+                                   th:classappend="${#fields.hasErrors('modelo')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{modelo}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="color">Color</label>
+                            <input class="form-control" id="color" th:field="*{color}" placeholder="Rojo"
+                                   th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{color}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="telefono">Teléfono del propietario</label>
+                            <input class="form-control" id="telefono" th:field="*{telefono}" placeholder="300 123 4567"
+                                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="propietario">Propietario *</label>
+                            <input class="form-control" id="propietario" th:field="*{propietario}" placeholder="Nombre completo"
+                                   th:classappend="${#fields.hasErrors('propietario')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{propietario}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-body border-0 pb-4 px-4 d-flex gap-2">
+                    <button class="btn btn-warning btn-lg fw-semibold" type="submit"><i class="bi bi-check-lg"></i> Guardar vehículo</button>
+                    <a class="btn btn-outline-secondary btn-lg" th:href="@{/vehiculos}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

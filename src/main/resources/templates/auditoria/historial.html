@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historial de la orden')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('auditoria')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('auditoria')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <a class="small text-decoration-none" th:href="@{/auditoria}"><i class="bi bi-arrow-left"></i> Volver a auditoría</a>
+            <h1 class="h3 fw-bold mt-1 mb-1">Historial de <span class="font-monospace" th:text="${orden.codigo}">OS-2026-0001</span></h1>
+            <p class="text-body-secondary" th:text="${orden.titulo} + ' · ' + ${orden.estado.etiqueta}">Título</p>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <div class="row g-3">
+                <!-- Línea de tiempo -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Línea de tiempo</h2>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item px-0" th:each="e : ${orden.eventos}">
+                                    <div class="d-flex justify-content-between gap-3">
+                                        <span th:text="${e.accion}">Acción</span>
+                                        <small class="text-body-secondary text-nowrap" th:text="${#temporals.format(e.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</small>
+                                    </div>
+                                    <small class="text-body-secondary">
+                                        <i class="bi bi-person"></i>
+                                        <span th:text="${e.usuario != null} ? ${e.usuario.nombre} : 'Sistema'">Usuario</span>
+                                    </small>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Presupuesto y anulación -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Líneas del presupuesto</h2>
+                            <p class="text-body-secondary small" th:if="${#lists.isEmpty(orden.detalles)}">Sin líneas.</p>
+                            <div th:each="d : ${orden.detalles}" class="border rounded p-2 mb-2" th:classappend="${d.anulado} ? 'bg-body-secondary'">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <div>
+                                        <strong th:text="${d.descripcion}" th:classappend="${d.anulado} ? 'text-decoration-line-through'">Línea</strong>
+                                        <span class="badge text-bg-light border" th:text="${d.tipo.etiqueta}">Tipo</span>
+                                        <span class="badge text-bg-danger" th:if="${d.anulado}">Anulada</span>
+                                    </div>
+                                    <span class="text-nowrap" th:text="${#numbers.formatDecimal(d.subtotal(), 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                                </div>
+                                <small class="text-body-secondary d-block" th:if="${d.anulado}">
+                                    Motivo: <span th:text="${d.motivoAnulacion}">motivo</span> —
+                                    <span th:text="${d.autorizadoPor.nombre}">Jefe</span>,
+                                    <span th:text="${#temporals.format(d.fechaAnulacion, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                                </small>
+                                <form class="d-flex gap-2 mt-2" method="post"
+                                      th:action="@{/auditoria/{id}/detalles/{did}/anular(id=${orden.id}, did=${d.id})}"
+                                      th:if="${not d.anulado and orden.estado.name() != 'CERRADA'}">
+                                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <input class="form-control form-control-sm" type="text" name="motivo" required maxlength="250" placeholder="Motivo de la anulación">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Anular</button>
+                                </form>
+                            </div>
+                            <div class="d-flex justify-content-between fw-bold border-top pt-2 mt-2">
+                                <span>Total con IVA</span>
+                                <span>$ <span th:text="${#numbers.formatDecimal(orden.total, 1, 'POINT', 2, 'COMMA')}">0,00</span></span>
+                            </div>
+                            <p class="small text-body-secondary mt-2 mb-0" th:if="${orden.estado.name() != 'CERRADA'}">
+                                Anular una línea recalcula el total y exige una nueva aprobación del jefe de taller.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

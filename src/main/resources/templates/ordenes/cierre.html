@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cierre de la orden')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('ordenes')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('ordenes')}"></th:block>
+
+        <main class="container-fluid p-4" style="max-width: 860px;">
+            <a class="small text-decoration-none" th:href="@{/ordenes/{id}(id=${orden.id})}"><i class="bi bi-arrow-left"></i> Volver a la orden</a>
+            <h1 class="h3 fw-bold mt-1 mb-1">Cierre de la orden <span class="font-monospace" th:text="${orden.codigo}">OS-2026-0001</span></h1>
+            <p class="text-body-secondary">Al cerrar, la orden queda de solo lectura, se libera la bahía y se genera el acta de entrega.</p>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <!-- Lista de verificación (RN-05) -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Verificación previa</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi" th:classappend="${orden.estado.name() == 'LISTA_ENTREGA'} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                            Orden en estado <strong>Lista para entrega</strong> (actual: <span th:text="${orden.estado.etiqueta}">Estado</span>)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi" th:classappend="${orden.estaAprobada()} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                            Diagnóstico y presupuesto aprobados por el jefe de taller
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi" th:classappend="${orden.tieneEvidenciaDeEntrega()} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                            Foto de ENTREGA registrada por el encargado de patio
+                        </li>
+                        <li>
+                            <i class="bi" th:classappend="${orden.tieneEntregaRegistrada()} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                            Entrega registrada en patio
+                            <span th:if="${orden.tieneEntregaRegistrada()}">— recibe <strong th:text="${orden.entregadoA}">Nombre</strong></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Resumen</h2>
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-4">Vehículo</dt>
+                        <dd class="col-sm-8" th:text="${orden.vehiculo.placa} + ' · ' + ${orden.vehiculo.marca} + ' ' + ${orden.vehiculo.modelo}">ABC123</dd>
+                        <dt class="col-sm-4">Mecánico</dt>
+                        <dd class="col-sm-8" th:text="${orden.mecanico != null} ? ${orden.mecanico.nombre} : '—'">—</dd>
+                        <dt class="col-sm-4">Total con IVA</dt>
+                        <dd class="col-sm-8 fw-bold">$ <span th:text="${#numbers.formatDecimal(orden.total, 1, 'POINT', 2, 'COMMA')}">0,00</span></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <form method="post" th:action="@{/ordenes/{id}/cierre(id=${orden.id})}" class="card border-0 shadow-sm"
+                  th:if="${orden.estado.name() == 'LISTA_ENTREGA'}">
+                <div class="card-body">
+                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <label class="form-label fw-semibold" for="observaciones">Observaciones del acta (opcional)</label>
+                    <textarea class="form-control mb-3" id="observaciones" name="observaciones" rows="3" maxlength="500"
+                              placeholder="Ej.: cliente conforme, se entrega con los repuestos usados…"></textarea>
+                    <button class="btn btn-dark fw-semibold" type="submit"
+                            th:disabled="${not orden.estaAprobada() or not orden.tieneEntregaRegistrada()}">
+                        <i class="bi bi-lock"></i> Cerrar orden y generar acta
+                    </button>
+                </div>
+            </form>
+            <div class="alert alert-success" th:if="${orden.estado.name() == 'CERRADA'}">
+                <i class="bi bi-check-circle"></i> Esta orden ya está cerrada.
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

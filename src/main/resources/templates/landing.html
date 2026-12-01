@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Taller Automotriz: mantenimiento, diagnóstico, reparación y entrega de su vehículo con evidencia fotográfica y seguimiento paso a paso.">
+    <title>Taller Automotriz · Su vehículo en las mejores manos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root { --amarillo: #ffc107; --noche: #11151a; --acero: #1c232b; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+
+        /* ---------- portada ---------- */
+        .hero {
+            position: relative; color: #fff; overflow: hidden;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(255, 193, 7, .30), transparent 40%),
+                radial-gradient(circle at 10% 90%, rgba(255, 120, 0, .18), transparent 40%),
+                linear-gradient(135deg, #0c0f13 0%, var(--acero) 100%);
+        }
+        .hero::before {            /* cinta de precaución */
+            content: ""; display: block; height: 12px;
+            background: repeating-linear-gradient(45deg, var(--amarillo) 0 18px, #111 18px 36px);
+        }
+        .hero h1 { letter-spacing: -.02em; }
+        .resalte { color: var(--amarillo); position: relative; white-space: nowrap; }
+        .resalte::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 6px;
+            background: var(--amarillo); opacity: .35; border-radius: 4px;
+        }
+        .btn-llamativo {
+            background: var(--amarillo); color: #111; font-weight: 700; border: 0;
+            box-shadow: 0 0 0 0 rgba(255, 193, 7, .6); animation: pulso 2.2s infinite;
+        }
+        .btn-llamativo:hover { background: #ffcd39; color: #111; }
+        @keyframes pulso { 70% { box-shadow: 0 0 0 16px rgba(255, 193, 7, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); } }
+
+        .escena { position: relative; min-height: 360px; }
+        .escena svg { width: 100%; height: auto; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .5)); }
+        .flota { position: absolute; background: #fff; color: #212529; border-radius: .9rem; padding: .6rem .9rem;
+                 box-shadow: 0 .8rem 1.6rem rgba(0, 0, 0, .35); font-size: .85rem; animation: flotar 5s ease-in-out infinite; }
+        .flota.f2 { animation-delay: -1.6s; } .flota.f3 { animation-delay: -3.2s; }
+        @keyframes flotar { 50% { transform: translateY(-10px); } }
+        .rueda { transform-origin: center; transform-box: fill-box; animation: girar 3s linear infinite; }
+        @keyframes girar { to { transform: rotate(360deg); } }
+
+        /* ---------- franja de cifras ---------- */
+        .cifras { background: var(--amarillo); color: #111; }
+        .cifras .num { font-size: 2rem; font-weight: 800; line-height: 1; }
+
+        /* ---------- tarjetas ---------- */
+        .tarjeta { transition: transform .18s ease, box-shadow .18s ease; border: 0; }
+        .tarjeta:hover { transform: translateY(-6px); box-shadow: 0 1rem 2rem rgba(0, 0, 0, .15) !important; }
+        .icono { width: 58px; height: 58px; border-radius: 1rem; display: inline-flex; align-items: center; justify-content: center;
+                 background: linear-gradient(135deg, #ffe08a, var(--amarillo)); color: #111; font-size: 1.6rem; }
+
+        /* ---------- línea de tiempo ---------- */
+        .linea { position: relative; }
+        .linea::before { content: ""; position: absolute; left: 27px; top: 8px; bottom: 8px; width: 3px; background: #dee2e6; }
+        .hito { position: relative; padding-left: 78px; padding-bottom: 1.6rem; }
+        .hito .num { position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%;
+                     background: var(--noche); color: var(--amarillo); font-weight: 800; font-size: 1.3rem;
+                     display: flex; align-items: center; justify-content: center; border: 4px solid #fff; box-shadow: 0 0 0 3px var(--amarillo); }
+
+        /* ---------- secciones oscuras ---------- */
+        .oscura { background: var(--noche); color: #fff; }
+        .caja-oscura { background: var(--acero); border: 1px solid rgba(255, 255, 255, .06); border-radius: 1rem; }
+
+        .aparecer { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+        .aparecer.visible { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .aparecer { opacity: 1; transform: none; transition: none; }
+            .rueda, .flota, .btn-llamativo { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barra de navegación -->
+<nav class="navbar navbar-expand-md navbar-dark sticky-top" style="background: rgba(12, 15, 19, .95); backdrop-filter: blur(6px);">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" th:href="@{/}">
+            <span class="bg-warning text-dark rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-wrench-adjustable fs-5"></i>
+            </span>
+            Taller Automotriz
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuLanding"
+                aria-controls="menuLanding" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuLanding">
+            <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+                <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+                <li class="nav-item"><a class="nav-link" href="#proceso">Cómo trabajamos</a></li>
+                <li class="nav-item"><a class="nav-link" href="#equipo">Equipo</a></li>
+                <li class="nav-item"><a class="nav-link" href="#garantias">Garantías</a></li>
+                <li class="nav-item ms-md-2">
+                    <a class="btn btn-warning fw-semibold" th:href="@{/login}"
+                       th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                    </a>
+                    <a class="btn btn-warning fw-semibold" th:href="@{/inicio}"
+                       th:if="${#authorization.expression('isAuthenticated()')}">
+                        <i class="bi bi-speedometer2"></i> Ir al panel
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Portada -->
+<header class="hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-5 py-lg-4">
+            <div class="col-lg-6">
+                <span class="badge text-bg-warning mb-3 px-3 py-2"><i class="bi bi-patch-check-fill"></i> Seguimiento en cada paso</span>
+                <h1 class="display-4 fw-bolder mb-3">Su vehículo, <span class="resalte">en las mejores manos</span></h1>
+                <p class="lead text-white-50 mb-4">
+                    Desde que llega al taller hasta que lo entregamos: fotos de cada etapa, un técnico responsable,
+                    presupuesto claro y un acta firmada al final. Sin sorpresas.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="btn btn-llamativo btn-lg px-4" th:href="@{/login}"
+                       th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                    </a>
+                    <a class="btn btn-llamativo btn-lg px-4" th:href="@{/inicio}"
+                       th:if="${#authorization.expression('isAuthenticated()')}">
+                        <i class="bi bi-speedometer2"></i> Ir al panel
+                    </a>
+                    <a class="btn btn-outline-light btn-lg px-4" href="#proceso"><i class="bi bi-play-circle"></i> Ver cómo funciona</a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-4 small text-white-50">
+                    <span><i class="bi bi-camera-fill text-warning"></i> Evidencia fotográfica</span>
+                    <span><i class="bi bi-receipt text-warning"></i> Presupuesto transparente</span>
+                    <span><i class="bi bi-file-earmark-check-fill text-warning"></i> Acta de entrega</span>
+                </div>
+            </div>
+
+            <!-- Ilustración animada -->
+            <div class="col-lg-6">
+                <div class="escena" aria-hidden="true">
+                    <svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="260" cy="232" rx="230" ry="14" fill="rgba(0,0,0,.35)"/>
+                        <!-- carrocería -->
+                        <path d="M40 190 L50 150 Q58 128 84 122 L150 112 Q175 70 220 66 L330 66 Q372 68 396 110 L452 122 Q482 130 486 160 L490 190 Q490 204 476 204 L54 204 Q40 204 40 190 Z" fill="#ffc107"/>
+                        <path d="M170 112 Q190 82 224 80 L322 80 Q352 82 372 112 Z" fill="#1c232b"/>
+                        <path d="M258 80 L258 112" stroke="#ffc107" stroke-width="6"/>
+                        <rect x="96" y="150" width="44" height="8" rx="4" fill="#fff3c4"/>
+                        <rect x="436" y="146" width="36" height="12" rx="6" fill="#fff" opacity=".9"/>
+                        <rect x="44" y="160" width="26" height="12" rx="6" fill="#e03131"/>
+                        <!-- ruedas -->
+                        <g>
+                            <circle cx="130" cy="206" r="36" fill="#0c0f13"/>
+                            <g class="rueda"><circle cx="130" cy="206" r="22" fill="#cfd4da"/>
+                                <path d="M130 188v36M112 206h36M117 193l26 26M143 193l-26 26" stroke="#6c757d" stroke-width="4"/></g>
+                            <circle cx="130" cy="206" r="6" fill="#0c0f13"/>
+                        </g>
+                        <g>
+                            <circle cx="402" cy="206" r="36" fill="#0c0f13"/>
+                            <g class="rueda"><circle cx="402" cy="206" r="22" fill="#cfd4da"/>
+                                <path d="M402 188v36M384 206h36M389 193l26 26M415 193l-26 26" stroke="#6c757d" stroke-width="4"/></g>
+                            <circle cx="402" cy="206" r="6" fill="#0c0f13"/>
+                        </g>
+                    </svg>
+
+                    <div class="flota f1" style="top: 2%; left: 0;">
+                        <i class="bi bi-camera-fill text-warning"></i> <strong>Foto de ingreso</strong><br>
+                        <span class="text-body-secondary">EVD-2026-000123</span>
+                    </div>
+                    <div class="flota f2" style="top: 6%; right: 0;">
+                        <span class="badge text-bg-success">Lista para entrega</span><br>
+                        <span class="text-body-secondary">Total $ 321.301,19</span>
+                    </div>
+                    <div class="flota f3" style="bottom: 2%; left: 18%;">
+                        <i class="bi bi-patch-check-fill text-success"></i> <strong>Aprobado por el jefe</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Franja de cifras -->
+<section class="cifras py-3">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3"><div class="num">5</div><div class="small fw-semibold">Roles con responsabilidades claras</div></div>
+            <div class="col-6 col-md-3"><div class="num">5</div><div class="small fw-semibold">Etapas en el ciclo de la orden</div></div>
+            <div class="col-6 col-md-3"><div class="num">4</div><div class="small fw-semibold">Tipos de evidencia fotográfica</div></div>
+            <div class="col-6 col-md-3"><div class="num">19 %</div><div class="small fw-semibold">IVA calculado en el presupuesto</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Servicios -->
+<section id="servicios" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5 aparecer">
+            <span class="text-warning-emphasis fw-bold text-uppercase small">Qué hacemos</span>
+            <h2 class="fw-bold display-6">Cuidamos su vehículo de principio a fin</h2>
+            <p class="text-body-secondary mx-auto" style="max-width: 640px;">
+                Atendemos desde una revisión de rutina hasta una reparación completa. Cada trabajo se registra,
+                se fotografía y se entrega con respaldo.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-calendar2-check"></i></span>
+                <h3 class="h5 fw-bold">Mantenimiento preventivo</h3>
+                <p class="text-body-secondary mb-0">Cambio de aceite, filtros, frenos y revisión por kilometraje para evitar daños mayores.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-search"></i></span>
+                <h3 class="h5 fw-bold">Diagnóstico general</h3>
+                <p class="text-body-secondary mb-0">Un mecánico revisa el vehículo, encuentra la falla y deja el diagnóstico por escrito.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-gear-wide-connected"></i></span>
+                <h3 class="h5 fw-bold">Reparación mecánica</h3>
+                <p class="text-body-secondary mb-0">Motor, frenos, suspensión y transmisión, con mano de obra y repuestos detallados.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-lightning-charge"></i></span>
+                <h3 class="h5 fw-bold">Reparación eléctrica</h3>
+                <p class="text-body-secondary mb-0">Batería, alternador, luces y sistemas electrónicos del vehículo.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-brush"></i></span>
+                <h3 class="h5 fw-bold">Latonería y pintura</h3>
+                <p class="text-body-secondary mb-0">Enderezado, pintura y acabado para dejar la carrocería como nueva.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="card tarjeta h-100 shadow-sm bg-dark text-white"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-shield-check"></i></span>
+                <h3 class="h5 fw-bold">Todo documentado</h3>
+                <p class="text-white-50 mb-0">Fotos, presupuesto, aprobación y acta: usted siempre sabe qué se hizo y quién lo hizo.</p>
+            </div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Proceso -->
+<section id="proceso" class="py-5 bg-body-tertiary">
+    <div class="container py-3">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-5 aparecer">
+                <span class="text-warning-emphasis fw-bold text-uppercase small">Cómo trabajamos</span>
+                <h2 class="fw-bold display-6">El recorrido de su vehículo en el taller</h2>
+                <p class="text-body-secondary">
+                    Cada orden avanza un paso a la vez. Nada se salta, nada se improvisa, y en cada etapa
+                    hay un responsable y una evidencia.
+                </p>
+                <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-4 shadow-sm">
+                    <i class="bi bi-camera2 fs-1 text-warning"></i>
+                    <div class="small"><strong>Evidencia en 4 momentos:</strong> ingreso, diagnóstico, reparación y entrega.
+                        Las fotos no se pueden editar ni borrar.</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="linea">
+                    <div class="hito aparecer"><span class="num">1</span>
+                        <h3 class="h5 fw-bold mb-1">Recepción</h3>
+                        <p class="text-body-secondary mb-0">El asesor registra el vehículo, abre la orden y toma la foto de ingreso: el estado en que llega.</p></div>
+                    <div class="hito aparecer"><span class="num">2</span>
+                        <h3 class="h5 fw-bold mb-1">Ubicación en el patio</h3>
+                        <p class="text-body-secondary mb-0">El encargado de patio asigna una bahía libre. Cada bahía atiende un solo vehículo y cada traslado queda anotado.</p></div>
+                    <div class="hito aparecer"><span class="num">3</span>
+                        <h3 class="h5 fw-bold mb-1">Diagnóstico y presupuesto</h3>
+                        <p class="text-body-secondary mb-0">El mecánico revisa, escribe el diagnóstico y arma el presupuesto de mano de obra y repuestos con IVA.</p></div>
+                    <div class="hito aparecer"><span class="num">4</span>
+                        <h3 class="h5 fw-bold mb-1">Reparación</h3>
+                        <p class="text-body-secondary mb-0">Solo se empieza con la foto de ingreso. El trabajo se documenta con fotos del proceso.</p></div>
+                    <div class="hito aparecer"><span class="num">5</span>
+                        <h3 class="h5 fw-bold mb-1">Aprobación y entrega</h3>
+                        <p class="text-body-secondary mb-0">El jefe de taller aprueba el trabajo; patio toma la foto de entrega y registra quién recibe el vehículo.</p></div>
+                    <div class="hito aparecer pb-0"><span class="num"><i class="bi bi-check2"></i></span>
+                        <h3 class="h5 fw-bold mb-1">Cierre con acta</h3>
+                        <p class="text-body-secondary mb-0">El jefe cierra la orden, la bahía queda libre y se genera el acta con quién autorizó, quién recibió y cuándo.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Equipo / roles -->
+<section id="equipo" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5 aparecer">
+            <span class="text-warning-emphasis fw-bold text-uppercase small">Nuestro equipo</span>
+            <h2 class="fw-bold display-6">Cinco roles, cada uno con su responsabilidad</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg aparecer"><div class="card tarjeta h-100 shadow-sm text-center"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-person-badge"></i></span>
+                <h3 class="h6 fw-bold">Asesor de servicio</h3>
+                <p class="small text-body-secondary mb-0">Lo recibe, registra su vehículo y documenta cómo llega.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg aparecer"><div class="card tarjeta h-100 shadow-sm text-center"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-signpost-split"></i></span>
+                <h3 class="h6 fw-bold">Encargado de patio</h3>
+                <p class="small text-body-secondary mb-0">Ubica el vehículo en su bahía y lo entrega al terminar.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg aparecer"><div class="card tarjeta h-100 shadow-sm text-center"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-tools"></i></span>
+                <h3 class="h6 fw-bold">Mecánico</h3>
+                <p class="small text-body-secondary mb-0">Diagnostica, presupuesta y repara, dejando evidencia.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg aparecer"><div class="card tarjeta h-100 shadow-sm text-center"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-clipboard2-check"></i></span>
+                <h3 class="h6 fw-bold">Jefe de taller</h3>
+                <p class="small text-body-secondary mb-0">Revisa y aprueba el trabajo, y autoriza el cierre.</p>
+            </div></div></div>
+            <div class="col-md-6 col-lg aparecer"><div class="card tarjeta h-100 shadow-sm text-center"><div class="card-body p-4">
+                <span class="icono mb-3"><i class="bi bi-gear"></i></span>
+                <h3 class="h6 fw-bold">Administrador</h3>
+                <p class="small text-body-secondary mb-0">Crea las cuentas del equipo, asigna roles y consulta la auditoría.</p>
+            </div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Garantías -->
+<section id="garantias" class="oscura py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5 aparecer">
+            <span class="text-warning fw-bold text-uppercase small">Garantías</span>
+            <h2 class="fw-bold display-6">Orden y trazabilidad en cada paso</h2>
+            <p class="text-white-50 mb-0">El sistema impide los atajos: lo que no cumple el proceso, no avanza.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-diagram-3 fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Un paso a la vez</strong>
+                <p class="small text-white-50 mb-0 mt-1">La orden no se salta etapas ni retrocede, y cada bahía atiende un solo vehículo.</p>
+            </div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-camera-fill fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Sin foto de ingreso, no hay reparación</strong>
+                <p class="small text-white-50 mb-0 mt-1">El estado inicial del vehículo queda documentado antes de tocarlo.</p>
+            </div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-lock-fill fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Evidencias que no se alteran</strong>
+                <p class="small text-white-50 mb-0 mt-1">Cada tipo de foto lo sube solo su responsable; lo guardado no se edita ni se borra.</p>
+            </div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-arrow-left-right fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Traslados registrados</strong>
+                <p class="small text-white-50 mb-0 mt-1">Cada movimiento deja origen, destino, responsable, fecha y hora.</p>
+            </div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-person-check-fill fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Quien repara no cierra</strong>
+                <p class="small text-white-50 mb-0 mt-1">El cierre lo autoriza el jefe de taller, separando funciones.</p>
+            </div></div>
+            <div class="col-md-6 col-lg-4 aparecer"><div class="caja-oscura p-4 h-100">
+                <i class="bi bi-file-earmark-check-fill fs-3 text-warning"></i>
+                <strong class="d-block mt-2">Acta de entrega</strong>
+                <p class="small text-white-50 mb-0 mt-1">Queda constancia de quién autorizó, quién recibió el vehículo y cuándo.</p>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Llamado final -->
+<section class="py-5 text-center" style="background: linear-gradient(135deg, #ffc107, #ff9f1a);">
+    <div class="container py-4">
+        <h2 class="fw-bolder display-6 text-dark mb-2">¿Listo para empezar a trabajar?</h2>
+        <p class="text-dark mb-4">Ingrese con su usuario y continúe con las órdenes del taller.</p>
+        <a class="btn btn-dark btn-lg px-5 fw-semibold" th:href="@{/login}"
+           th:unless="${#authorization.expression('isAuthenticated()')}">
+            <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+        </a>
+        <a class="btn btn-dark btn-lg px-5 fw-semibold" th:href="@{/inicio}"
+           th:if="${#authorization.expression('isAuthenticated()')}">
+            <i class="bi bi-speedometer2"></i> Ir al panel
+        </a>
+    </div>
+</section>
+
+<footer class="py-4 text-center small text-secondary" style="background: var(--noche);">
+    © Taller Automotriz · Gestión de órdenes de servicio
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Aparición suave al hacer scroll
+    (function () {
+        var items = document.querySelectorAll('.aparecer');
+        if (!('IntersectionObserver' in window)) { items.forEach(function (e) { e.classList.add('visible'); }); return; }
+        var obs = new IntersectionObserver(function (entradas) {
+            entradas.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
+            });
+        }, { threshold: 0.12 });
+        items.forEach(function (e) { obs.observe(e); });
+    })();
+</script>
+</body>
+</html>

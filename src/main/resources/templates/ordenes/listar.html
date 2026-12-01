@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Órdenes')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('ordenes')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('ordenes')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Órdenes de servicio</h1>
+                    <p class="text-body-secondary mb-0">Ciclo: Abierta → En diagnóstico → En reparación → Lista para entrega → Cerrada.</p>
+                </div>
+                <a class="btn btn-warning fw-semibold" th:href="@{/ordenes/nueva}"
+                   th:if="${#authorization.expression('hasRole(''ASESOR_SERVICIO'')')}">
+                    <i class="bi bi-plus-lg"></i> Registrar ingreso
+                </a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <!-- Búsqueda por código o estado -->
+            <form class="card border-0 shadow-sm mb-3" th:action="@{/ordenes}" method="get">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold mb-1" for="codigo">Código de la orden</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input class="form-control font-monospace" id="codigo" name="codigo" th:value="${codigo}" placeholder="OS-2026-0001">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1" for="estado">Estado</label>
+                            <select class="form-select" id="estado" name="estado">
+                                <option value="">Todos</option>
+                                <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"
+                                        th:selected="${estadoSel != null and estadoSel == e}">Estado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button class="btn btn-dark flex-grow-1" type="submit"><i class="bi bi-funnel"></i> Buscar</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/ordenes}" title="Limpiar"><i class="bi bi-x-lg"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th>Código</th><th>Vehículo</th><th>Servicio</th><th>Estado</th><th>Bahía</th><th>Asesor</th><th>Ingreso</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${ordenes}">
+                            <td class="fw-semibold font-monospace" th:text="${o.codigo}">OS-2026-0001</td>
+                            <td>
+                                <span class="badge text-bg-dark font-monospace" th:text="${o.vehiculo.placa}">ABC123</span>
+                                <small class="text-body-secondary d-block" th:text="${o.titulo}">Título</small>
+                            </td>
+                            <td th:text="${o.tipo.etiqueta}">Tipo</td>
+                            <td>
+                                <span class="badge"
+                                      th:with="tono=${o.estado.name() == 'ABIERTA' ? 'warning' : (o.estado.name() == 'EN_DIAGNOSTICO' ? 'info' : (o.estado.name() == 'EN_REPARACION' ? 'primary' : (o.estado.name() == 'LISTA_ENTREGA' ? 'success' : 'secondary')))}"
+                                      th:classappend="'text-bg-' + ${tono}" th:text="${o.estado.etiqueta}">Abierta</span>
+                            </td>
+                            <td th:text="${o.bahia != null} ? ${o.bahia.codigo} : '—'">—</td>
+                            <td th:text="${o.asesor.nombre}">Asesor</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(o.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/ordenes/{id}(id=${o.id})}"><i class="bi bi-eye"></i> Ver</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ordenes)}">
+                            <td colspan="8" class="text-center text-body-secondary py-5">No hay órdenes que coincidan.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

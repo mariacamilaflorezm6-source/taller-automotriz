@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('inicio')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('inicio')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold mb-1">Hola, <span th:text="${sesion != null} ? ${sesion.primerNombre} : ${#authentication.name}">usuario</span></h1>
+                <p class="text-body-secondary mb-0" th:if="${sesion != null}">
+                    Perfil <span class="badge text-bg-warning" th:text="${sesion.rol.etiqueta}">Rol</span>
+                    · <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}">fecha</span>
+                </p>
+            </div>
+
+            <!-- Tarjetas de métricas (KPI) según el rol -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3"
+                     th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''ADMIN'',''JEFE_TALLER'')')}">
+                    <a th:href="@{/vehiculos}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-warning-subtle text-warning-emphasis rounded-3 p-3"><i class="bi bi-car-front fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1" th:text="${totalVehiculos}">0</div>
+                                <div class="text-body-secondary small">Vehículos registrados</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3"
+                     th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''MECANICO'',''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+                    <a th:href="@{/ordenes}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-primary-subtle text-primary-emphasis rounded-3 p-3"><i class="bi bi-clipboard2-check fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1" th:text="${ordenesAbiertas}">0</div>
+                                <div class="text-body-secondary small">Órdenes abiertas</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3"
+                     th:if="${#authorization.expression('hasAnyRole(''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+                    <a th:href="@{/patio}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-success-subtle text-success-emphasis rounded-3 p-3"><i class="bi bi-grid-3x3-gap fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1"><span th:text="${bahiasDisponibles}">0</span><small class="fs-6 text-body-secondary"> / <span th:text="${bahiasTotal}">0</span></small></div>
+                                <div class="text-body-secondary small">Bahías disponibles</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3"
+                     th:if="${#authorization.expression('hasAnyRole(''ENCARGADO_PATIO'',''JEFE_TALLER'',''MECANICO'',''ASESOR_SERVICIO'')')}">
+                    <a th:href="@{/ordenes?estado=LISTA_ENTREGA}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-info-subtle text-info-emphasis rounded-3 p-3"><i class="bi bi-box-arrow-right fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1" th:text="${listasEntrega}">0</div>
+                                <div class="text-body-secondary small">Listas para entrega</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3"
+                     th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''MECANICO'',''ENCARGADO_PATIO'',''JEFE_TALLER'',''ADMIN'')')}">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-secondary-subtle text-secondary-emphasis rounded-3 p-3"><i class="bi bi-check2-all fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1" th:text="${cerradas}">0</div>
+                                <div class="text-body-secondary small">Órdenes cerradas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/usuarios}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="bg-primary-subtle text-primary-emphasis rounded-3 p-3"><i class="bi bi-people fs-3"></i></span>
+                            <div>
+                                <div class="fs-2 fw-bold lh-1" th:text="${usuariosActivos}">0</div>
+                                <div class="text-body-secondary small">Usuarios del sistema</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pendientes del rol + órdenes por estado -->
+            <div class="row g-3 mb-4" th:if="${not #authorization.expression('hasRole(''ADMIN'')')}">
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-list-check text-warning"></i> Pendientes para usted
+                                <span class="badge text-bg-warning" th:text="${#lists.size(pendientes)}">0</span></h2>
+                            <div class="text-center text-body-secondary py-4" th:if="${#lists.isEmpty(pendientes)}">
+                                <i class="bi bi-emoji-smile fs-1 d-block mb-2"></i>
+                                No tiene tareas pendientes por ahora.
+                            </div>
+                            <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(pendientes)}">
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3"
+                                    th:each="p, it : ${pendientes}" th:if="${it.index < 6}">
+                                    <div>
+                                        <a class="font-monospace fw-semibold text-decoration-none" th:href="@{/ordenes/{id}(id=${p.orden.id})}" th:text="${p.orden.codigo}">OS</a>
+                                        <span class="badge text-bg-dark font-monospace ms-1" th:text="${p.orden.vehiculo.placa}">ABC123</span>
+                                        <div class="small text-body-secondary" th:text="${p.accion}">Acción</div>
+                                    </div>
+                                    <a class="btn btn-sm btn-outline-dark" th:href="@{/ordenes/{id}(id=${p.orden.id})}">Abrir</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-bar-chart-steps text-warning"></i> Órdenes por estado</h2>
+                            <div class="mb-3" th:each="e : ${estados}">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span th:text="${e.etiqueta}">Estado</span>
+                                    <strong th:text="${porEstado[e.name()]}">0</strong>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" role="progressbar"
+                                         th:style="'width: ' + ${porEstado[e.name()] * 100 / totalOrdenes} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimas órdenes -->
+            <div class="card border-0 shadow-sm mb-4"
+                 th:if="${not #authorization.expression('hasRole(''ADMIN'')')}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history text-warning"></i> Últimas órdenes</h2>
+                        <a class="small" th:href="@{/ordenes}">Ver todas</a>
+                    </div>
+                    <p class="text-body-secondary mb-0" th:if="${#lists.isEmpty(ultimas)}">Aún no hay órdenes registradas.</p>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(ultimas)}">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light"><tr><th>Orden</th><th>Vehículo</th><th>Servicio</th><th>Estado</th><th>Ingreso</th></tr></thead>
+                            <tbody>
+                            <tr th:each="o : ${ultimas}">
+                                <td><a class="font-monospace fw-semibold text-decoration-none" th:href="@{/ordenes/{id}(id=${o.id})}" th:text="${o.codigo}">OS</a></td>
+                                <td><span class="badge text-bg-dark font-monospace" th:text="${o.vehiculo.placa}">ABC123</span></td>
+                                <td th:text="${o.titulo}">Título</td>
+                                <td><span class="badge text-bg-light border" th:text="${o.estado.etiqueta}">Estado</span></td>
+                                <td class="text-nowrap small text-body-secondary" th:text="${#temporals.format(o.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accesos directos según el rol -->
+            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Accesos directos</h2>
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasRole(''ASESOR_SERVICIO'')')}">
+                    <a th:href="@{/ordenes/nueva}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-plus-circle fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Registrar ingreso</h3>
+                            <p class="text-body-secondary small mb-0">Abra una orden de servicio para un vehículo ya registrado.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''ADMIN'')')}">
+                    <a th:href="@{/vehiculos/nuevo}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-car-front-fill fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Registrar vehículo</h3>
+                            <p class="text-body-secondary small mb-0">Guarde el vehículo del cliente con su placa.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/usuarios/nuevo}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-person-plus fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Nuevo usuario</h3>
+                            <p class="text-body-secondary small mb-0">Cree una cuenta y asígnele un rol.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasAnyRole(''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+                    <a th:href="@{/patio}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-grid-3x3-gap-fill fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Estado de las bahías</h3>
+                            <p class="text-body-secondary small mb-0">Consulte qué bahías están libres, ocupadas o en mantenimiento.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasAnyRole(''MECANICO'',''ENCARGADO_PATIO'',''JEFE_TALLER'')')}">
+                    <a th:href="@{/ordenes}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-clipboard2-pulse fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Órdenes del taller</h3>
+                            <p class="text-body-secondary small mb-0">Consulte las órdenes y su estado actual.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-4" th:if="${#authorization.expression('hasAnyRole(''JEFE_TALLER'',''ADMIN'')')}">
+                    <a th:href="@{/auditoria}" class="card border-0 shadow-sm h-100 text-decoration-none text-body">
+                        <div class="card-body">
+                            <i class="bi bi-journal-check fs-3 text-warning"></i>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Auditoría</h3>
+                            <p class="text-body-secondary small mb-0">Historial de cada orden y anulación de líneas del presupuesto.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

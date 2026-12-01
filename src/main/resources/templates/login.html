@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<div class="container-fluid">
+    <div class="row g-0 min-vh-100">
+
+        <!-- Columna izquierda: estilo industrial -->
+        <section class="col-lg-7 d-none d-lg-flex flex-column text-bg-dark">
+            <div style="height: 14px; background: repeating-linear-gradient(45deg, #ffc107 0 16px, #212529 16px 32px);"></div>
+            <div class="d-flex flex-column justify-content-between flex-grow-1 p-5">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="bg-warning text-dark rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                        <i class="bi bi-wrench-adjustable fs-3"></i>
+                    </span>
+                    <div class="lh-sm">
+                        <strong class="fs-5 d-block">Taller Automotriz</strong>
+                        <small class="text-secondary text-uppercase">Sistema de gestión</small>
+                    </div>
+                </div>
+
+                <div>
+                    <h1 class="display-4 fw-bold lh-sm">Cada vehículo, cada bahía, <span class="text-warning">bajo control.</span></h1>
+                    <p class="lead text-secondary mt-3 mb-0">Órdenes de servicio, patio y evidencias en un solo lugar.</p>
+                </div>
+
+                <div class="d-flex gap-4 text-secondary">
+                    <span><i class="bi bi-car-front me-1 text-warning"></i> Vehículos</span>
+                    <span><i class="bi bi-clipboard2-check me-1 text-warning"></i> Órdenes</span>
+                    <span><i class="bi bi-grid-3x3-gap me-1 text-warning"></i> Bahías</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Columna derecha: tarjeta de acceso -->
+        <section class="col-lg-5 d-flex align-items-center justify-content-center bg-body-tertiary p-4">
+            <div class="card shadow border-0 rounded-4 w-100" style="max-width: 420px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-person-lock fs-3"></i>
+                        </span>
+                        <h2 class="h4 fw-bold mb-1">Bienvenido</h2>
+                        <p class="text-body-secondary mb-0">Inicie sesión para continuar</p>
+                    </div>
+
+                    <div class="alert alert-danger d-flex align-items-center gap-2 py-2" th:if="${param.error}" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>Usuario o contraseña incorrectos, o la cuenta está inactiva.</span>
+                    </div>
+                    <div class="alert alert-success d-flex align-items-center gap-2 py-2" th:if="${param.logout}" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Sesión cerrada correctamente.</span>
+                    </div>
+
+                    <a class="small text-decoration-none d-inline-block mb-3" th:href="@{/}"><i class="bi bi-arrow-left"></i> Volver al inicio</a>
+                    <form th:action="@{/login}" method="post">
+                        <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="username" name="username" placeholder="Usuario" autofocus required>
+                            <label for="username"><i class="bi bi-person me-1"></i>Usuario</label>
+                        </div>
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required>
+                            <label for="password"><i class="bi bi-key me-1"></i>Contraseña</label>
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold">
+                            Entrar <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </form>
+
+                    <!-- Accesos rápidos de demostración (solo perfiles dev y neon) -->
+                    <div class="mt-4" th:if="${demo}">
+                        <div class="small fw-semibold text-body-secondary mb-2"><i class="bi bi-lightning-charge-fill text-warning"></i> Acceso rápido: toque un rol para llenar usuario y clave</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-dark btn-sm acceso-rapido" data-u="asesor" data-p="asesor123"><i class="bi bi-person-badge"></i> Asesor</button>
+                            <button type="button" class="btn btn-outline-dark btn-sm acceso-rapido" data-u="patio" data-p="patio123"><i class="bi bi-signpost-split"></i> Patio</button>
+                            <button type="button" class="btn btn-outline-dark btn-sm acceso-rapido" data-u="mecanico" data-p="mecanico123"><i class="bi bi-tools"></i> Mecánico</button>
+                            <button type="button" class="btn btn-outline-dark btn-sm acceso-rapido" data-u="jefe" data-p="jefe1234"><i class="bi bi-clipboard2-check"></i> Jefe</button>
+                            <button type="button" class="btn btn-outline-dark btn-sm acceso-rapido" data-u="admin" data-p="admin123"><i class="bi bi-gear"></i> Admin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.querySelectorAll('.acceso-rapido').forEach(function (el) {
+        el.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            document.getElementById('username').value = el.dataset.u;
+            document.getElementById('password').value = el.dataset.p;
+            document.querySelector('form button[type=submit]').focus();
+        });
+    });
+</script>
+</body>
+</html>

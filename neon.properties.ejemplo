@@ -1,0 +1,5 @@
+# Copie este archivo como "neon.properties" (sin ".ejemplo") en la raíz del proyecto y complete los tres valores.
+# Estos datos salen de la cadena de conexión de Neon:  postgresql://USUARIO:CLAVE@HOST/neondb?sslmode=require
+NEON_URL=jdbc:postgresql://HOST/neondb?sslmode=require
+NEON_USER=USUARIO
+NEON_PASSWORD=CLAVE

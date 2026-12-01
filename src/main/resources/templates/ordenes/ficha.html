@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ficha de la orden')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('ordenes')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('ordenes')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <a class="small text-decoration-none" th:href="@{/ordenes}"><i class="bi bi-arrow-left"></i> Volver a órdenes</a>
+                    <h1 class="h3 fw-bold mt-1 mb-1"><span class="font-monospace" th:text="${orden.codigo}">OS-2026-0001</span></h1>
+                    <p class="text-body-secondary mb-0" th:text="${orden.titulo}">Título</p>
+                </div>
+                <span class="badge fs-6 align-self-start"
+                      th:with="tono=${orden.estado.name() == 'ABIERTA' ? 'warning' : (orden.estado.name() == 'EN_DIAGNOSTICO' ? 'info' : (orden.estado.name() == 'EN_REPARACION' ? 'primary' : (orden.estado.name() == 'LISTA_ENTREGA' ? 'success' : 'secondary')))}"
+                      th:classappend="'text-bg-' + ${tono}" th:text="${orden.estado.etiqueta}">Abierta</span>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <!-- Avance del ciclo (RN-01) -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <th:block th:each="e, it : ${estados}">
+                            <span class="badge rounded-pill px-3 py-2"
+                                  th:classappend="${e.ordinal() < orden.estado.ordinal() or orden.estado.name() == 'CERRADA'} ? 'text-bg-success' : (${e == orden.estado} ? 'text-bg-warning' : 'text-bg-light border')">
+                                <i class="bi me-1" th:classappend="${e.ordinal() < orden.estado.ordinal() or orden.estado.name() == 'CERRADA'} ? 'bi-check-lg' : (${e == orden.estado} ? 'bi-gear-fill' : 'bi-circle')"></i>
+                                <span th:text="${e.etiqueta}">Estado</span>
+                            </span>
+                            <i class="bi bi-chevron-right text-body-secondary" th:unless="${it.last}"></i>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <!-- Datos -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Datos de la orden</h2>
+                            <dl class="row mb-0 small">
+                                <dt class="col-5">Vehículo</dt>
+                                <dd class="col-7"><span class="badge text-bg-dark font-monospace" th:text="${orden.vehiculo.placa}">ABC123</span>
+                                    <span th:text="${orden.vehiculo.marca} + ' ' + ${orden.vehiculo.modelo}">Marca Modelo</span></dd>
+                                <dt class="col-5">Propietario</dt>
+                                <dd class="col-7" th:text="${orden.vehiculo.propietario}">Propietario</dd>
+                                <dt class="col-5">Servicio</dt>
+                                <dd class="col-7" th:text="${orden.tipo.etiqueta}">Tipo</dd>
+                                <dt class="col-5">Asesor</dt>
+                                <dd class="col-7" th:text="${orden.asesor.nombre}">Asesor</dd>
+                                <dt class="col-5">Mecánico</dt>
+                                <dd class="col-7" th:text="${orden.mecanico != null} ? ${orden.mecanico.nombre} : 'Sin asignar'">Sin asignar</dd>
+                                <dt class="col-5">Bahía</dt>
+                                <dd class="col-7">
+                                    <span class="badge text-bg-success font-monospace" th:if="${orden.bahia != null}" th:text="${orden.bahia.codigo}">B01</span>
+                                    <span class="text-body-secondary" th:unless="${orden.bahia != null}">Sin bahía</span>
+                                </dd>
+                                <dt class="col-5">Ingreso</dt>
+                                <dd class="col-7" th:text="${#temporals.format(orden.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+                                <dt class="col-12 mt-2">Descripción del cliente</dt>
+                                <dd class="col-12 mb-0" th:text="${orden.descripcion} ?: '—'">—</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnóstico y acciones del mecánico -->
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Diagnóstico</h2>
+
+                            <p th:if="${orden.diagnostico != null}" class="mb-3" th:text="${orden.diagnostico}">Texto del diagnóstico</p>
+                            <p th:unless="${orden.diagnostico != null}" class="text-body-secondary">Aún no hay diagnóstico registrado.</p>
+
+                            <th:block th:if="${#authorization.expression('hasRole(''MECANICO'')')}">
+
+                                <!-- Iniciar diagnóstico -->
+                                <form th:if="${orden.estado.name() == 'ABIERTA'}" method="post"
+                                      th:action="@{/ordenes/{id}/diagnostico/iniciar(id=${orden.id})}">
+                                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <div class="alert alert-secondary py-2 small" th:unless="${orden.bahia != null}">
+                                        <i class="bi bi-info-circle"></i> El encargado de patio debe asignar una bahía antes de iniciar el diagnóstico.
+                                    </div>
+                                    <button class="btn btn-warning fw-semibold" type="submit" th:disabled="${orden.bahia == null}">
+                                        <i class="bi bi-play-circle"></i> Iniciar diagnóstico
+                                    </button>
+                                </form>
+
+                                <!-- Registrar diagnóstico y pasar a reparación (solo el mecánico que tomó la orden) -->
+                                <th:block th:if="${orden.estado.name() == 'EN_DIAGNOSTICO' and sesion != null and orden.mecanico != null and sesion.username == orden.mecanico.username}">
+                                    <form method="post" th:action="@{/ordenes/{id}/diagnostico(id=${orden.id})}" class="mb-3">
+                                        <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <label class="form-label fw-semibold" for="diagnostico">Registrar diagnóstico</label>
+                                        <textarea class="form-control mb-2" id="diagnostico" name="diagnostico" rows="4" required
+                                                  placeholder="Describa la falla encontrada y el trabajo a realizar…"
+                                                  th:text="${orden.diagnostico}"></textarea>
+                                        <button class="btn btn-dark" type="submit"><i class="bi bi-save"></i> Guardar diagnóstico</button>
+                                    </form>
+
+                                    <hr>
+                                    <form method="post" th:action="@{/ordenes/{id}/reparacion/iniciar(id=${orden.id})}">
+                                        <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <div class="alert alert-warning py-2 small" th:unless="${orden.tieneEvidenciaDeIngreso()}">
+                                            <i class="bi bi-camera"></i> Falta la foto de INGRESO: sin ella la orden no puede pasar a reparación.
+                                        </div>
+                                        <button class="btn btn-warning fw-semibold" type="submit">
+                                            <i class="bi bi-wrench"></i> Pasar a reparación
+                                        </button>
+                                    </form>
+                                </th:block>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evidencias -->
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-0">
+                                    Evidencias <span class="badge text-bg-secondary" th:text="${#lists.size(orden.evidencias)}">0</span>
+                                </h2>
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/evidencias/orden/{id}(id=${orden.id})}"
+                                   th:if="${#authorization.expression('hasAnyRole(''ASESOR_SERVICIO'',''MECANICO'',''ENCARGADO_PATIO'')')}">
+                                    <i class="bi bi-camera"></i> Ver galería / subir foto
+                                </a>
+                            </div>
+                            <div class="alert alert-warning py-2 small" th:unless="${orden.tieneEvidenciaDeIngreso()}">
+                                <i class="bi bi-exclamation-triangle"></i> Esta orden todavía no tiene foto de ingreso.
+                            </div>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a th:each="ev : ${orden.evidencias}" th:href="@{/evidencias/archivo/{c}(c=${ev.codigo})}" target="_blank"
+                                   class="text-decoration-none text-center" th:title="${ev.tipo.etiqueta} + ' · ' + ${ev.codigo}">
+                                    <img class="img-thumbnail" style="height: 90px; width: 120px; object-fit: cover;"
+                                         th:src="@{/evidencias/archivo/{c}(c=${ev.codigo})}" th:alt="${ev.codigo}">
+                                    <div class="small font-monospace text-body-secondary" th:text="${ev.codigo}">EVD</div>
+                                    <span class="badge text-bg-light border" th:text="${ev.tipo.etiqueta}">Tipo</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Presupuesto (RN-02) -->
+                <div class="col-12" th:if="${orden.estado.name() != 'ABIERTA'}">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-0">Presupuesto</h2>
+                                <span class="badge text-bg-success" th:if="${orden.estaAprobada()}">
+                                    <i class="bi bi-patch-check"></i> Aprobado por <span th:text="${orden.aprobadoPor.nombre}">Jefe</span>
+                                </span>
+                                <span class="badge text-bg-secondary" th:unless="${orden.estaAprobada()}">Pendiente de aprobación</span>
+                            </div>
+
+                            <p class="text-body-secondary small" th:unless="${not #lists.isEmpty(orden.detalles)}">Aún no hay líneas de presupuesto.</p>
+
+                            <div class="table-responsive" th:if="${not #lists.isEmpty(orden.detalles)}">
+                                <table class="table table-sm align-middle">
+                                    <thead class="table-light">
+                                    <tr><th>#</th><th>Descripción</th><th>Tipo</th><th class="text-end">Cant./Horas</th><th class="text-end">Precio / tarifa</th><th class="text-end">Importe</th></tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="d, it : ${orden.detalles}" th:classappend="${d.anulado} ? 'text-decoration-line-through text-body-secondary'">
+                                        <td th:text="${it.count}">1</td>
+                                        <td><span th:text="${d.descripcion}">Descripción</span>
+                                            <span class="badge text-bg-danger text-decoration-none ms-1" th:if="${d.anulado}">Anulada</span></td>
+                                        <td th:text="${d.tipo.etiqueta}">Tipo</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(d.cantidad, 1, 'POINT', 2, 'COMMA')}">1,00</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 2, 'COMMA')}">0,00</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(d.subtotal(), 1, 'POINT', 2, 'COMMA')}">0,00</td>
+                                    </tr>
+                                    </tbody>
+                                    <tfoot>
+                                    <tr><td colspan="5" class="text-end">Subtotal</td><td class="text-end" th:text="${#numbers.formatDecimal(orden.subtotal, 1, 'POINT', 2, 'COMMA')}">0,00</td></tr>
+                                    <tr><td colspan="5" class="text-end">IVA 19 %</td><td class="text-end" th:text="${#numbers.formatDecimal(orden.iva, 1, 'POINT', 2, 'COMMA')}">0,00</td></tr>
+                                    <tr class="fw-bold"><td colspan="5" class="text-end">Total</td><td class="text-end">$ <span th:text="${#numbers.formatDecimal(orden.total, 1, 'POINT', 2, 'COMMA')}">0,00</span></td></tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <!-- Mecánico: registrar líneas (HU-15) -->
+                            <th:block th:if="${#authorization.expression('hasRole(''MECANICO'')') and (orden.estado.name() == 'EN_DIAGNOSTICO' or orden.estado.name() == 'EN_REPARACION') and sesion != null and orden.mecanico != null and sesion.username == orden.mecanico.username and not orden.estaAprobada()}">
+                                <hr>
+                                <h3 class="h6 fw-semibold">Agregar líneas</h3>
+                                <p class="small text-body-secondary">Mano de obra: horas × tarifa por hora. Repuesto: cantidad × precio unitario. Si una línea es inválida, no se guarda ninguna.</p>
+                                <form method="post" th:action="@{/ordenes/{id}/reparacion/presupuesto(id=${orden.id})}">
+                                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <div class="row g-2 mb-2 align-items-center" th:each="i : ${#numbers.sequence(1, 4)}">
+                                        <div class="col-md-5"><input class="form-control form-control-sm" type="text" name="descripcion" maxlength="120" placeholder="Descripción"></div>
+                                        <div class="col-md-3">
+                                            <select class="form-select form-select-sm" name="tipo">
+                                                <option th:each="t : ${tiposDetalle}" th:value="${t.name()}" th:text="${t.etiqueta}">Tipo</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-2"><input class="form-control form-control-sm" type="text" inputmode="decimal" name="cantidad" placeholder="Cant./horas"></div>
+                                        <div class="col-6 col-md-2"><input class="form-control form-control-sm" type="text" inputmode="decimal" name="precio" placeholder="Precio"></div>
+                                    </div>
+                                    <button class="btn btn-dark" type="submit"><i class="bi bi-save"></i> Guardar presupuesto</button>
+                                </form>
+                            </th:block>
+
+                            <!-- Mecánico: marcar lista para entrega (HU-15) -->
+                            <th:block th:if="${#authorization.expression('hasRole(''MECANICO'')') and orden.estado.name() == 'EN_REPARACION' and sesion != null and orden.mecanico != null and sesion.username == orden.mecanico.username}">
+                                <hr>
+                                <form method="post" th:action="@{/ordenes/{id}/reparacion/lista-entrega(id=${orden.id})}">
+                                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <div class="alert alert-warning py-2 small" th:unless="${orden.tienePresupuesto()}">
+                                        <i class="bi bi-receipt"></i> Registre el presupuesto antes de marcar la orden como lista para entrega.
+                                    </div>
+                                    <button class="btn btn-success fw-semibold" type="submit" th:disabled="${not orden.tienePresupuesto()}">
+                                        <i class="bi bi-check2-circle"></i> Marcar lista para entrega
+                                    </button>
+                                </form>
+                            </th:block>
+
+                            <!-- Jefe de taller: aprobar y cerrar (HU-16, HU-19) -->
+                            <th:block th:if="${#authorization.expression('hasRole(''JEFE_TALLER'')')}">
+                                <form method="post" th:action="@{/ordenes/{id}/aprobar(id=${orden.id})}" class="mt-3"
+                                      th:if="${(orden.estado.name() == 'EN_REPARACION' or orden.estado.name() == 'LISTA_ENTREGA') and not orden.estaAprobada()}">
+                                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <button class="btn btn-primary fw-semibold" type="submit" th:disabled="${not orden.tienePresupuesto() or orden.diagnostico == null}">
+                                        <i class="bi bi-patch-check"></i> Aprobar diagnóstico y presupuesto
+                                    </button>
+                                </form>
+                                <a class="btn btn-dark fw-semibold mt-3" th:href="@{/ordenes/{id}/cierre(id=${orden.id})}"
+                                   th:if="${orden.estado.name() == 'LISTA_ENTREGA' and orden.estaAprobada()}">
+                                    <i class="bi bi-lock"></i> Ir al cierre de la orden
+                                </a>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entrega y acta (HU-19, HU-20) -->
+                <div class="col-12" th:if="${orden.entregadoA != null or orden.acta != null}">
+                    <div class="card border-0 shadow-sm border-start border-4 border-success">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3"><i class="bi bi-file-earmark-check"></i> Entrega del vehículo</h2>
+                            <dl class="row mb-0 small">
+                                <dt class="col-sm-3">Recibe</dt>
+                                <dd class="col-sm-9" th:text="${orden.entregadoA}">Nombre</dd>
+                                <dt class="col-sm-3">Registrada por (patio)</dt>
+                                <dd class="col-sm-9" th:if="${orden.entregaRegistradaPor != null}"
+                                    th:text="${orden.entregaRegistradaPor.nombre} + ' — ' + ${#temporals.format(orden.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Patio</dd>
+                                <th:block th:if="${orden.acta != null}">
+                                    <dt class="col-sm-3">Acta autorizada por</dt>
+                                    <dd class="col-sm-9" th:text="${orden.acta.autorizadaPor.nombre} + ' — ' + ${#temporals.format(orden.acta.fechaHora, 'dd/MM/yyyy HH:mm')}">Jefe</dd>
+                                    <dt class="col-sm-3">Observaciones</dt>
+                                    <dd class="col-sm-9 mb-0" th:text="${orden.acta.observaciones} ?: '—'">—</dd>
+                                </th:block>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Traslados -->
+                <div class="col-12" th:if="${not #lists.isEmpty(orden.traslados)}">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-3">Traslados internos</h2>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light"><tr><th>Fecha y hora</th><th>Origen</th><th>Destino</th><th>Registrado por</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="t : ${orden.traslados}">
+                                        <td th:text="${#temporals.format(t.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                                        <td class="font-monospace" th:text="${t.origen.codigo}">B01</td>
+                                        <td class="font-monospace" th:text="${t.destino.codigo}">B02</td>
+                                        <td th:text="${t.realizadoPor.nombre}">Usuario</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

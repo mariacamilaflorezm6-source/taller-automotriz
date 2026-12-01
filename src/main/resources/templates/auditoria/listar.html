@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auditoría')}"></head>
+<body>
+<div class="d-flex">
+    <aside th:replace="~{fragments/sidebar :: sidebar('auditoria')}"></aside>
+
+    <div class="flex-grow-1 bg-body-tertiary min-vh-100" style="min-width: 0;">
+        <th:block th:replace="~{fragments/layout :: topbar('auditoria')}"></th:block>
+
+        <main class="container-fluid p-4">
+            <h1 class="h3 fw-bold mb-1">Auditoría de órdenes</h1>
+            <p class="text-body-secondary">Historial de quién hizo qué y cuándo en cada orden. Los registros técnicos no se eliminan.</p>
+
+            <div th:replace="~{fragments/layout :: alerta}"></div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-body-secondary mb-0" th:if="${#lists.isEmpty(ordenes)}">Todavía no hay órdenes.</p>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(ordenes)}">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr><th>Orden</th><th>Vehículo</th><th>Estado</th><th>Aprobación</th><th class="text-end">Total</th><th class="text-center">Eventos</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="o : ${ordenes}">
+                                <td class="font-monospace fw-semibold" th:text="${o.codigo}">OS</td>
+                                <td><span class="badge text-bg-dark font-monospace" th:text="${o.vehiculo.placa}">ABC123</span></td>
+                                <td><span class="badge text-bg-light border" th:text="${o.estado.etiqueta}">Estado</span></td>
+                                <td>
+                                    <span class="badge text-bg-success" th:if="${o.estaAprobada()}">Aprobada</span>
+                                    <span class="badge text-bg-secondary" th:unless="${o.estaAprobada()}">Sin aprobar</span>
+                                </td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(o.total, 1, 'POINT', 2, 'COMMA')}">0,00</td>
+                                <td class="text-center" th:text="${#lists.size(o.eventos)}">0</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-dark" th:href="@{/auditoria/{id}(id=${o.id})}">Ver historial</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
